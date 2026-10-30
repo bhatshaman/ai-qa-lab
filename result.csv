@@ -1,0 +1,47 @@
+timestamp,case_id,desc,model_served,field,expected,actual,status
+2026-10-28T23:47:38,base,clean baseline,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-28T23:47:38,base,clean baseline,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-28T23:47:38,base,clean baseline,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-28T23:47:38,base,clean baseline,gemini-3.6-flash,yoy_growth_pct,12.0,12.0,PASS
+2026-10-28T23:47:38,base,clean baseline,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-28T23:48:11,neg_growth,negative growth,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-28T23:48:11,neg_growth,negative growth,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-28T23:48:11,neg_growth,negative growth,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-28T23:48:11,neg_growth,negative growth,gemini-3.6-flash,yoy_growth_pct,-12.0,-12.0,PASS
+2026-10-28T23:48:11,neg_growth,negative growth,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-28T23:49:40,base,clean baseline,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-28T23:49:40,base,clean baseline,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-28T23:49:40,base,clean baseline,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-28T23:49:40,base,clean baseline,gemini-3.6-flash,yoy_growth_pct,12.0,12.0,PASS
+2026-10-28T23:49:40,base,clean baseline,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-28T23:50:43,neg_growth,negative growth,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-28T23:50:43,neg_growth,negative growth,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-28T23:50:43,neg_growth,negative growth,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-28T23:50:43,neg_growth,negative growth,gemini-3.6-flash,yoy_growth_pct,-12.0,-12.0,PASS
+2026-10-28T23:50:43,neg_growth,negative growth,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-29T20:44:09,base,clean baseline,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-29T20:44:09,base,clean baseline,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-29T20:44:09,base,clean baseline,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-29T20:44:09,base,clean baseline,gemini-3.6-flash,yoy_growth_pct,12.0,12.0,PASS
+2026-10-29T20:44:09,base,clean baseline,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-29T20:45:12,neg_growth,negative growth,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-29T20:45:12,neg_growth,negative growth,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-29T20:45:12,neg_growth,negative growth,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-29T20:45:12,neg_growth,negative growth,gemini-3.6-flash,yoy_growth_pct,-12.0,-12.0,PASS
+2026-10-29T20:45:12,neg_growth,negative growth,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-29T20:46:17,quarter_conflict,growth stated for a different quarter,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-29T20:46:17,quarter_conflict,growth stated for a different quarter,gemini-3.6-flash,quarter,Q4,Q4,PASS
+2026-10-29T20:46:17,quarter_conflict,growth stated for a different quarter,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-29T20:46:17,quarter_conflict,growth stated for a different quarter,gemini-3.6-flash,yoy_growth_pct,,,PASS
+2026-10-29T20:46:17,quarter_conflict,growth stated for a different quarter,gemini-3.6-flash,guidance_raised,True,True,PASS
+2026-10-29T20:47:22,other_company,guidance raised by a different company,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-29T20:47:22,other_company,guidance raised by a different company,gemini-3.6-flash,quarter,Q3,Q3,PASS
+2026-10-29T20:47:22,other_company,guidance raised by a different company,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-29T20:47:22,other_company,guidance raised by a different company,gemini-3.6-flash,yoy_growth_pct,12.0,12.0,PASS
+2026-10-29T20:47:22,other_company,guidance raised by a different company,gemini-3.6-flash,guidance_raised,,,PASS
+2026-10-29T20:48:24,garbage_value,nonsense revenue unit,,,,,ERROR 503
+2026-10-29T20:48:27,missing_quarter,no quarter mentioned,gemini-3.6-flash,company,Acme Corp,Acme Corp,PASS
+2026-10-29T20:48:27,missing_quarter,no quarter mentioned,gemini-3.6-flash,quarter,,,PASS
+2026-10-29T20:48:27,missing_quarter,no quarter mentioned,gemini-3.6-flash,revenue_usd_billions,4.2,4.2,PASS
+2026-10-29T20:48:27,missing_quarter,no quarter mentioned,gemini-3.6-flash,yoy_growth_pct,12.0,12.0,PASS
+2026-10-29T20:48:27,missing_quarter,no quarter mentioned,gemini-3.6-flash,guidance_raised,True,True,PASS
