@@ -20,8 +20,11 @@ class Earnings(BaseModel):
     yoy_growth_pct: Optional[float]
     guidance_raised: Optional[bool]
 
-SYSTEM = ("Extract earnings data for the company that is reporting. "
-          "Use null for any value the text does not clearly state. Never guess.")
+SYSTEM_PROMPTS = {
+    "with_null_rule": ("Extract earnings data for the company that is reporting. "
+                       "Use null for any value the text does not clearly state. Never guess."),
+    "no_null_rule": "Extract earnings data for the company that is reporting.",
+}
 
 TEST_CASES = [
     {"id": "base", "desc": "clean baseline",
@@ -57,43 +60,60 @@ TEST_CASES = [
 ]
 
 total = passed = 0
-
-with open('result.csv', "a", newline="") as f:
+with open("results_v2.csv", "a", newline="") as f:
     writer = csv.writer(f)
     if f.tell() == 0:
-        writer.writerow(["timestamp", "case_id", "desc", "model_served",
+        writer.writerow(["timestamp", "variant", "case_id", "desc", "model_served",
                          "field", "expected", "actual", "status"])
-    for case in TEST_CASES:
-        try:
-            response = client.models.generate_content(
-                model=MODEL,
-                contents=case["text"],
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM,
-                    response_mime_type="application/json",
-                    response_schema=Earnings,
-                ),
-            )
-        except errors.APIError as e:
-            print(f"\n--- {case['id']}: API ERROR ({e.code}) ---")
-            writer.writerow([datetime.now().isoformat(timespec="seconds"), case["id"],
-                             case["desc"], "", "", "", "", f"ERROR {e.code}"])
-            continue
-        data = response.parsed
-        print(f"\n--- {case['id']}: {case['desc']} ---")
-        if data is None:
-            print(f"Model failed {response.text}")
-            continue
-        for key, val in case['expected'].items():
-            observed = getattr(data, key)
-            status = "PASS" if observed == val else "FAIL"
-            total += 1
-            if status == "PASS":
-                passed += 1
-            print(f"{status}  {key}: expected={val!r} actual={observed!r}")
-            writer.writerow([datetime.now().isoformat(timespec="seconds"), case["id"],
-                             case["desc"], response.model_version, key,
-                             val, observed, status])
-        time.sleep(60)
-print(f"\nTOTAL: {passed}/{total} fields passed")
-        
+
+    for variant, system_prompt in SYSTEM_PROMPTS.items():
+        total = passed = error_cases = 0
+        print(f"\n===== VARIANT: {variant} =====")
+
+        for case in TEST_CASES:
+            response = None
+            for attempt in range(3):
+                try:
+                    response = client.models.generate_content(
+                        model=MODEL,
+                        contents=case["text"],
+                        config=types.GenerateContentConfig(
+                            system_instruction=system_prompt,
+                            response_mime_type="application/json",
+                            response_schema=Earnings,
+                        ),
+                    )
+                    break
+                except errors.APIError as e:
+                    if e.code in (429, 503) and attempt < 2:
+                        print(f"  {case['id']}: {e.code}, retrying in 20s...")
+                        time.sleep(20)
+                    else:
+                        print(f"\n--- {case['id']}: API ERROR ({e.code}) ---")
+                        writer.writerow([datetime.now().isoformat(timespec="seconds"), variant,
+                                         case["id"], case["desc"], "", "", "", "",
+                                         f"ERROR {e.code}"])
+                        error_cases += 1
+                        break
+            if response is None:
+                continue
+
+            data = response.parsed
+            print(f"\n--- {case['id']}: {case['desc']} ---")
+            if data is None:
+                print(f"PARSE FAILED: {response.text}")
+                continue
+
+            for field, expected in case["expected"].items():
+                actual = getattr(data, field)
+                status = "PASS" if actual == expected else "FAIL"
+                total += 1
+                if status == "PASS":
+                    passed += 1
+                print(f"{status}  {field}: expected={expected!r} actual={actual!r}")
+                writer.writerow([datetime.now().isoformat(timespec="seconds"), variant,
+                                 case["id"], case["desc"], response.model_version,
+                                 field, expected, actual, status])
+            time.sleep(13)
+
+        print(f"\n[{variant}] TOTAL: {passed}/{total} fields passed | {error_cases} case(s) errored")

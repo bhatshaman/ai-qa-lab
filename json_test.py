@@ -42,6 +42,7 @@ except json.JSONDecodeError:
     print("Mode A: NOT valid JSON ❌")
 
 time.sleep(60)
+
 response = client.models.generate_content(
     contents=(f"Extract earnings data from {TEXT}"),
     model=MODEL,
