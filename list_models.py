@@ -5,5 +5,5 @@ load_dotenv()
 client = genai.Client()
 
 for m in client.models.list():
-    if "flash" in m.name:
+    if "embed" in m.name:
         print(m.name)
