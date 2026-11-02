@@ -29,8 +29,8 @@ def embed(text):
     time.sleep(1)
     return result.embeddings[0].values
 
-def build_index():
-    return {cid: embed(text) for cid, text in CHUNKS.items()}
+def build_index(chunks=CHUNKS):
+    return {cid: embed(text) for cid, text in chunks.items()}
 
 def retrieve_topK(question, index, k=3):
     """Return the top-k (score, chunk_id) pairs for a question."""

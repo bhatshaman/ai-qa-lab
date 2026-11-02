@@ -22,13 +22,13 @@ class RagSchema(BaseModel):
     cited_chunks: list[str]
     found:bool
 
-def build_prompt(question, chunk_ids):
-    chunk_text = "\n".join(f"[{cid}] {CHUNKS[cid]}" for cid in chunk_ids)
+def build_prompt(question, chunk_ids, chunks=CHUNKS):
+    chunk_text = "\n".join(f"[{cid}] {chunks[cid]}" for cid in chunk_ids)
     return f"Chunks:\n{chunk_text}\n\nQuestion: {question}"
 
-def answer_question(question, chunk_ids):
+def answer_question(question, chunk_ids, chunks=CHUNKS):
     response = client.models.generate_content(
-        contents = build_prompt(question, chunk_ids),
+        contents = build_prompt(question, chunk_ids, chunks),
         model=MODEL,
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
