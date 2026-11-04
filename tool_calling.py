@@ -25,26 +25,26 @@ CONFIG = types.GenerateContentConfig(
     tools=[growth_pct],
     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
 )
+if __name__ == '__main__':
+    # --- Call 1: question + tools ---
+    contents = [types.Content(role="user", parts=[types.Part(text=QUESTION)])]
+    response = client.models.generate_content(model=MODEL, contents=contents, config=CONFIG)
 
-# --- Call 1: question + tools ---
-contents = [types.Content(role="user", parts=[types.Part(text=QUESTION)])]
-response = client.models.generate_content(model=MODEL, contents=contents, config=CONFIG)
+    if not response.function_calls:
+        print("Model answered directly:", response.text)
+    else:
+        call = response.function_calls[0]
+        print(f"1) Model asks: {call.name}({call.args})")
 
-if not response.function_calls:
-    print("Model answered directly:", response.text)
-else:
-    call = response.function_calls[0]
-    print(f"1) Model asks: {call.name}({call.args})")
+        # --- Run the tool on YOUR machine ---
+        result = TOOLS[call.name](**call.args)
+        print(f"2) Your code ran it → {result:.2f}")
 
-    # --- Run the tool on YOUR machine ---
-    result = TOOLS[call.name](**call.args)
-    print(f"2) Your code ran it → {result:.2f}")
-
-    # --- Call 2: whole conversation + tool result ---
-    contents.append(response.candidates[0].content)  # the model's tool request
-    contents.append(types.Content(
-        role="user",
-        parts=[types.Part.from_function_response(name=call.name, response={"result": result})],
-    ))
-    final = client.models.generate_content(model=MODEL, contents=contents, config=CONFIG)
-    print(f"3) Final answer: {final.text}")
+        # --- Call 2: whole conversation + tool result ---
+        contents.append(response.candidates[0].content)  # the model's tool request
+        contents.append(types.Content(
+            role="user",
+            parts=[types.Part.from_function_response(name=call.name, response={"result": result})],
+        ))
+        final = client.models.generate_content(model=MODEL, contents=contents, config=CONFIG)
+        print(f"3) Final answer: {final.text}")
