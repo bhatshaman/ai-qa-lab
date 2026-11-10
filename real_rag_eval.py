@@ -3,6 +3,8 @@ from google.genai import errors
 from chunker import chunk_text
 from rag_utils import build_index, retrieve_topK
 from run_rag import answer_question
+from retry import call_with_retry
+from judge_eval import judge
 
 TEST_CASES = [
     # --- prose facts (baseline) ---
@@ -28,6 +30,9 @@ TEST_CASES = [
      "q": "Is Google Cloud the fastest-growing cloud business in the industry?"},
     {"id": "q4_guidance", "type": "unanswerable",
      "q": "What revenue guidance did Alphabet give for Q4 2026?"},
+    {"id": "cash_return", "type": "answerable",
+     "q": "Is Alphabet returning cash to shareholders?",
+     "key_facts": ["0.22", "dividend"], "evidence": "$0.22 per share"},
 ]
 
 def check_real(case, result, chunks, given_ids):
@@ -57,8 +62,9 @@ if __name__ == "__main__":
     for case in TEST_CASES:
         given_ids = [cid for _, cid in retrieve_topK(case["q"], index)]
 
+        # 1. Ask Gemini (retries temporary errors)
         try:
-            result = answer_question(case["q"], given_ids, chunks)
+            result = call_with_retry(answer_question, case["q"], given_ids, chunks)
         except errors.APIError as e:
             print(f"\nERROR  {case['id']}: API error {e.code}")
             error_cases += 1
@@ -68,8 +74,21 @@ if __name__ == "__main__":
             error_cases += 1
             continue
 
+        # 2. String checks (as before)
         checks = check_real(case, result, chunks, given_ids)
+
+        # 3. Judge: is the answer faithful to the chunks it was given?
+        source = "\n".join(chunks[cid] for cid in given_ids)
+        try:
+            verdict = call_with_retry(judge, case["q"], source, result.answer)
+        except errors.APIError as e:
+            verdict = None
+            print(f"  (judge unavailable: API error {e.code})")
+        if verdict is not None:
+            checks.append(("judge_faithful", verdict.verdict == "PASS"))
+
         case_pass = all(ok for _, ok in checks)
+    
         print(f"\n{'PASS' if case_pass else 'FAIL'}  {case['id']} ({case['type']})")
         print(f"  chunks given: {given_ids}")
         if case["type"] == "answerable":
@@ -78,7 +97,8 @@ if __name__ == "__main__":
         print(f"  answer: {result.answer}")
         print(f"  cited: {result.cited_chunks}  found: {result.found}")
         print("  checks: " + ", ".join(f"{name} {'✓' if ok else '✗'}" for name, ok in checks))
-
+        if verdict is not None and verdict.verdict == "FAIL":
+            print(f"  judge says: {verdict.reasoning}")
         passed, total = summary.get(case["type"], [0, 0])
         summary[case["type"]] = [passed + int(case_pass), total + 1]
         time.sleep(13)
