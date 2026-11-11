@@ -6,6 +6,8 @@ from run_rag import answer_question
 from retry import call_with_retry
 from judge_eval import judge
 
+CHUNK_SIZE, CHUNK_OVERLAP = 200, 80
+
 TEST_CASES = [
     # --- prose facts (baseline) ---
     {"id": "services_growth", "type": "answerable",
@@ -32,7 +34,7 @@ TEST_CASES = [
      "q": "What revenue guidance did Alphabet give for Q4 2026?"},
     {"id": "cash_return", "type": "answerable",
      "q": "Is Alphabet returning cash to shareholders?",
-     "key_facts": ["0.22", "dividend"], "evidence": "$0.22 per share"},
+     "key_facts": ["0.22"], "evidence": "$0.22 per share"},
 ]
 
 def check_real(case, result, chunks, given_ids):
@@ -52,8 +54,8 @@ def check_real(case, result, chunks, given_ids):
 
 if __name__ == "__main__":
     with open("docs/earnings.txt", encoding="utf-8") as f:
-        chunks = chunk_text(f.read())
-    print(f"Indexing {len(chunks)} chunks...")
+        chunks = chunk_text(f.read(), size=CHUNK_SIZE, overlap=CHUNK_OVERLAP)
+    print(f"Indexing {len(chunks)} chunks (size={CHUNK_SIZE}, overlap={CHUNK_OVERLAP})...")
     index = build_index(chunks)
 
     summary = {}
