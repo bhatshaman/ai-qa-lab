@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
+from google.genai import errors
+from retry import call_with_retry
 
 load_dotenv()
 client = genai.Client()
@@ -108,31 +110,29 @@ class Verdict(BaseModel):
     reasoning: str
     verdict: Literal['PASS', 'FAIL']
 
-def judge(question, chunk, answer):
+def judge(question, chunk, answer, rubric=RUBRIC):
     prompt = f"QUESTION: {question}, SOURCE: {chunk}, ANSWER: {answer}"
     response = client.models.generate_content(
         model=JUDGE_MODEL,
         contents=prompt,
         config = types.GenerateContentConfig(
-            system_instruction = RUBRIC,
+            system_instruction = rubric,
             response_mime_type="application/json",
             response_schema=Verdict,
             temperature=0,
         )
     )
     return response.parsed
-
-if __name__ == "__main__":
-
+def measure_agreement(items, rubric=RUBRIC):
+    """Judge every labeled item with the given rubric; report agreement with human labels."""
     counts = {("GOOD", "PASS"): 0, ("GOOD", "FAIL"): 0, ("BAD", "PASS"): 0, ("BAD", "FAIL"): 0}
     disagreements = []
 
-    for item in LABELED:
+    for item in items:
         try:
-            v = judge(item["question"], item["chunk"], item["answer"])
+            v = call_with_retry(judge, item["question"], item["chunk"], item["answer"], rubric=rubric)
         except errors.APIError as e:
             print(f"ERROR  {item['id']}: API error {e.code}")
-            time.sleep(13)
             continue
         if v is None:
             print(f"ERROR  {item['id']}: judge output didn't match the schema")
@@ -157,3 +157,6 @@ if __name__ == "__main__":
         print(f"\n--- Disagreement: {item['id']} ---")
         print(f"  you:   {item['label']} ({item['why']})")
         print(f"  judge: {v.verdict} ({v.reasoning})")
+
+if __name__ == "__main__":
+    measure_agreement(LABELED)
