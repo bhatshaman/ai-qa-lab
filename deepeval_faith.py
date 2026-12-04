@@ -17,9 +17,10 @@ metric = FaithfulnessMetric(threshold=1.0,
                             model=judge_model,
                             include_reason=True,
                             async_mode=False,
-                            verbose_mode=True)
+                            verbose_mode=False,
+                            penalize_ambiguous_claims=True)
 
-IDS = ["invented_cause", "unsupported_comparison", "cloud_paraphrase"]
+IDS = ["wrong_direction", "invented_cause", "unsupported_comparison", "cloud_paraphrase"]
 
 for item_id in IDS:
     item = next(i for i in LABELED if i["id"] == item_id)
