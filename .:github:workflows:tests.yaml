@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # adds a manual "Run workflow" button
+  # schedule:
+  #   - cron: "17 14 * * *"   # nightly at 14:17 UTC; enable later (uses API quota)
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests (free, no API calls)
+        run: pytest test_tools.py -v
+
+      - name: LLM judge regression test (uses API quota)
+        run: pytest test_judge_regression.py -v
