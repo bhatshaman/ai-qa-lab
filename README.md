@@ -153,6 +153,7 @@ Runs on the Gemini API free tier. Scripts include rate-limit pauses and a shared
 | `retry.py` | Retry helper for temporary provider errors (with a mock test) |
 | `test_tools.py` / `test_judge_regression.py` | pytest suites run in CI |
 | `docs/earnings.txt` | Source document (Alphabet Q3 2026 earnings press release, public) |
+| `experiments/` | Early learning scripts: API basics, temperature, system prompts, JSON output, embeddings, retrieval |
 
 ---
 
