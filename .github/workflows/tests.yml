@@ -28,4 +28,4 @@ jobs:
         run: pytest test_tools.py -v
 
       - name: LLM judge regression test (uses API quota)
-        run: pytest test_judge_regression.py -v
+        run: pytest test_judge_regression.py -v --reruns 2 --reruns-delay 30 --only-rerun "503|429|UNAVAILABLE"
