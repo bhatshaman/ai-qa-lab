@@ -2,7 +2,7 @@ import pytest
 from tool_calling import growth_pct
 
 @pytest.mark.parametrize("old, new, expected", [
-    (102346, 127577, 24.5),   # Alphabet revenue growth
+    (102346, 127577, 24.65),   # Alphabet revenue growth
     (34979, 26468, -24.33),    # net income decline, sign must survive
     (100, 100, 0.0),
 ])
